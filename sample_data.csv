@@ -1,0 +1,26 @@
+id,name,age,gender,salary,department,join_date,performance
+1,Alice Johnson,29,Female,75000,Engineering,2020-03-15,Excellent
+2,bob smith,34,male,82000,Marketing,2018-07-01,Good
+3,CAROL WHITE,45,FEMALE,95000,Engineering,2015-11-20,Excellent
+4,dave brown,28,Male,,Sales,2021-01-10,Good
+5,Eve Davis,52,Female,110000,HR,2010-05-30,Average
+6,Alice Johnson,29,Female,75000,Engineering,2020-03-15,Excellent
+7,frank miller,38,male,67000,Sales,2019-08-22,Good
+8,Grace Lee,31,female,88000,engineering,2017-04-05,Excellent
+9,Henry Wilson,24,Male,55000,Marketing,,Good
+10,Isabella Moore,47,female,102000,HR,2012-09-18,Average
+11,jack taylor,33,,71000,Sales,2020-12-01,
+12,Karen Anderson,29,Female,79000,Engineering,2021-06-15,Good
+13,liam jackson,41,male,91000,Marketing,2016-02-28,Excellent
+14,MONA HARRIS,36,FEMALE,84000,HR,2018-10-10,Good
+15,Noah Martinez,27,Male,62000,Sales,2022-03-20,Average
+16,olivia thompson,55,female,125000,Engineering,2008-01-15,Excellent
+17,Peter Garcia,30,Male,,Marketing,2020-07-07,Good
+18,Quinn Robinson,43,Female,97000,HR,2013-04-25,Average
+19,ryan clark,26,male,58000,Sales,2023-01-08,Good
+20,Sophia Rodriguez,39,Female,86000,Engineering,2016-11-30,Excellent
+21,thomas lewis,200,male,71000,Sales,2019-05-14,Good
+22,Uma Walker,34,Female,83000,Marketing,2018-12-20,Good
+23,victor hall,48,male,99000,HR,2011-07-03,Average
+24,wendy allen,32,female,76000,Engineering,2021-09-11,Good
+25,Xavier young,29,Male,-5000,Sales,2022-05-25,Average

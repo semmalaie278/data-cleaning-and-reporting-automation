@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataClean Pro — Automated Data Cleaning & Reporting</title>
+  <meta name="description" content="Upload CSV or Excel files, automatically clean your data, and generate professional reports with interactive visualizations." />
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Plotly.js -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar navbar-dark">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <div class="brand-icon"><i class="bi bi-database-fill-gear"></i></div>
+      <span class="brand-text">DataClean<span class="brand-accent">Pro</span></span>
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="badge-status" id="statusBadge">
+        <span class="status-dot"></span> Ready
+      </span>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero-section">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow glow-1"></div>
+  <div class="hero-glow glow-2"></div>
+  <div class="container text-center position-relative">
+    <div class="hero-badge">Automated Intelligence</div>
+    <h1 class="hero-title">
+      Clean Data.<br />
+      <span class="gradient-text">Generate Insights.</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload your CSV or Excel file — we'll handle the cleaning, preprocessing,<br class="d-none d-md-block" />
+      analysis and professional reports automatically.
+    </p>
+    <!-- Step indicators -->
+    <div class="step-indicators" id="stepIndicators">
+      <div class="step-item active" data-step="1">
+        <div class="step-circle"><i class="bi bi-cloud-upload"></i></div>
+        <span>Upload</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" data-step="2">
+        <div class="step-circle"><i class="bi bi-magic"></i></div>
+        <span>Configure</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" data-step="3">
+        <div class="step-circle"><i class="bi bi-graph-up"></i></div>
+        <span>Results</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item" data-step="4">
+        <div class="step-circle"><i class="bi bi-download"></i></div>
+        <span>Export</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<main class="main-content">
+  <div class="container-xl">
+
+    <!-- ==================== STEP 1: Upload ==================== -->
+    <section class="app-step" id="step1">
+      <div class="glass-card">
+        <div class="card-header-custom">
+          <h2><i class="bi bi-cloud-upload-fill me-2 text-purple"></i> Upload Dataset</h2>
+          <p class="text-muted-custom">Supports CSV and Excel (.xlsx, .xls) — up to 50 MB</p>
+        </div>
+
+        <!-- Drop zone -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-inner">
+            <div class="drop-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+            <h3>Drop your file here</h3>
+            <p>or <label for="fileInput" class="link-purple">browse to upload</label></p>
+            <div class="file-types">
+              <span class="file-badge">CSV</span>
+              <span class="file-badge">XLSX</span>
+              <span class="file-badge">XLS</span>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" class="d-none" />
+        </div>
+
+        <!-- Upload progress -->
+        <div class="upload-progress d-none" id="uploadProgress">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="file-icon-sm"><i class="bi bi-file-earmark-spreadsheet-fill"></i></div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between">
+                <span id="uploadFileName" class="fw-600 text-light-custom"></span>
+                <span id="uploadPct" class="text-muted-custom">0%</span>
+              </div>
+              <div class="progress mt-1">
+                <div class="progress-bar progress-bar-animated" id="uploadBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick stats after upload -->
+        <div class="quick-stats d-none" id="quickStats">
+          <div class="stats-grid" id="statsGrid"></div>
+        </div>
+      </div>
+
+      <!-- Data preview table -->
+      <div class="glass-card mt-4 d-none" id="previewCard">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+          <h3><i class="bi bi-table me-2 text-cyan"></i> Data Preview</h3>
+          <div class="d-flex gap-2 align-items-center">
+            <span class="text-muted-custom small" id="previewInfo"></span>
+            <button class="btn-glass btn-sm-custom" id="btnNext1">
+              Configure Cleaning <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="previewTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: Configure ==================== -->
+    <section class="app-step d-none" id="step2">
+      <div class="glass-card">
+        <div class="card-header-custom">
+          <h2><i class="bi bi-sliders me-2 text-purple"></i> Configure Cleaning & Preprocessing</h2>
+          <p class="text-muted-custom">Choose which operations to apply to your dataset</p>
+        </div>
+
+        <div class="row g-4">
+          <!-- Left column: Cleaning options -->
+          <div class="col-lg-6">
+            <div class="options-section">
+              <h4 class="options-title"><i class="bi bi-eraser-fill me-2"></i> Data Cleaning</h4>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Handle Missing Values</span>
+                  <span class="option-desc">Fill or remove null entries</span>
+                </div>
+                <div class="option-control">
+                  <select class="select-glass" id="optMissingStrategy">
+                    <option value="mean">Mean (numeric)</option>
+                    <option value="median">Median (numeric)</option>
+                    <option value="mode">Mode (most frequent)</option>
+                    <option value="drop">Drop rows</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Remove Duplicates</span>
+                  <span class="option-desc">Delete exact duplicate rows</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optDuplicates" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Standardize Text Case</span>
+                  <span class="option-desc">Normalize mixed-case values</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optStandardize" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Auto-Convert Data Types</span>
+                  <span class="option-desc">Fix numeric/date stored as text</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optDtypes" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Remove Outliers <span class="badge-warn">IQR</span></span>
+                  <span class="option-desc">Remove rows with extreme values</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optOutliers" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: Preprocessing options -->
+          <div class="col-lg-6">
+            <div class="options-section">
+              <h4 class="options-title"><i class="bi bi-cpu-fill me-2"></i> Preprocessing</h4>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Format Dates</span>
+                  <span class="option-desc">Standardize to YYYY-MM-DD</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optDates" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Normalize Numeric Columns</span>
+                  <span class="option-desc">Scale values to a standard range</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optNormalize" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="option-row d-none" id="normalizeMethodRow">
+                <div class="option-info">
+                  <span class="option-label">Normalization Method</span>
+                </div>
+                <div class="option-control">
+                  <select class="select-glass" id="optNormalizeMethod">
+                    <option value="minmax">Min-Max (0–1)</option>
+                    <option value="zscore">Z-Score</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Encode Categoricals</span>
+                  <span class="option-desc">One-hot encode low-cardinality cols</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optEncode" />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="option-row">
+                <div class="option-info">
+                  <span class="option-label">Clean String Columns</span>
+                  <span class="option-desc">Trim spaces & special characters</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="optStrings" checked disabled />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <button class="btn-ghost" id="btnBack1">
+            <i class="bi bi-arrow-left me-1"></i> Back
+          </button>
+          <button class="btn-primary-custom" id="btnRunCleaning">
+            <i class="bi bi-magic me-2"></i> Run Cleaning & Preprocessing
+            <span class="spinner-border spinner-border-sm ms-2 d-none" id="cleanSpinner"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: Results ==================== -->
+    <section class="app-step d-none" id="step3">
+
+      <!-- Cleaning summary banner -->
+      <div class="cleaning-banner d-none" id="cleaningBanner"></div>
+
+      <!-- Tab navigation -->
+      <div class="results-tabs">
+        <button class="tab-btn active" data-tab="overview">
+          <i class="bi bi-bar-chart-fill"></i> Overview
+        </button>
+        <button class="tab-btn" data-tab="cleaned">
+          <i class="bi bi-table"></i> Cleaned Data
+        </button>
+        <button class="tab-btn" data-tab="charts">
+          <i class="bi bi-graph-up-arrow"></i> Charts
+        </button>
+        <button class="tab-btn" data-tab="report">
+          <i class="bi bi-file-text-fill"></i> Full Report
+        </button>
+        <button class="tab-btn" data-tab="insights">
+          <i class="bi bi-lightbulb-fill"></i> Insights
+        </button>
+      </div>
+
+      <!-- Tab: Overview -->
+      <div class="tab-panel active" id="tabOverview">
+        <div class="row g-4" id="overviewCards"></div>
+        <div class="row g-4 mt-0" id="missingAnalysisRow"></div>
+      </div>
+
+      <!-- Tab: Cleaned Data -->
+      <div class="tab-panel d-none" id="tabCleaned">
+        <div class="glass-card">
+          <div class="card-header-custom">
+            <h3><i class="bi bi-table me-2 text-cyan"></i> Cleaned Dataset</h3>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="cleanedTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Charts -->
+      <div class="tab-panel d-none" id="tabCharts">
+        <div id="chartsContainer"></div>
+      </div>
+
+      <!-- Tab: Report -->
+      <div class="tab-panel d-none" id="tabReport">
+        <div id="reportContainer"></div>
+      </div>
+
+      <!-- Tab: Insights -->
+      <div class="tab-panel d-none" id="tabInsights">
+        <div class="glass-card">
+          <div class="card-header-custom">
+            <h3><i class="bi bi-lightbulb-fill me-2 text-yellow"></i> Key Insights</h3>
+          </div>
+          <div id="insightsList"></div>
+        </div>
+      </div>
+
+      <!-- Bottom action bar -->
+      <div class="d-flex justify-content-between align-items-center mt-4">
+        <button class="btn-ghost" id="btnBack2">
+          <i class="bi bi-arrow-left me-1"></i> Back to Configure
+        </button>
+        <button class="btn-primary-custom" id="btnGoExport">
+          <i class="bi bi-download me-2"></i> Export Results
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: Export ==================== -->
+    <section class="app-step d-none" id="step4">
+      <div class="glass-card">
+        <div class="card-header-custom">
+          <h2><i class="bi bi-download me-2 text-purple"></i> Export Results</h2>
+          <p class="text-muted-custom">Download your cleaned data and professional reports</p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3">
+            <div class="export-card" id="exportCSV">
+              <div class="export-icon"><i class="bi bi-filetype-csv"></i></div>
+              <h4>Cleaned CSV</h4>
+              <p>Cleaned dataset in CSV format</p>
+              <button class="btn-export" onclick="downloadFile('csv')">
+                <i class="bi bi-download me-2"></i> Download CSV
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="export-card" id="exportExcel">
+              <div class="export-icon"><i class="bi bi-file-earmark-excel-fill"></i></div>
+              <h4>Cleaned Excel</h4>
+              <p>Styled Excel workbook of cleaned data</p>
+              <button class="btn-export" onclick="downloadFile('excel')">
+                <i class="bi bi-download me-2"></i> Download XLSX
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="export-card" id="exportSummary">
+              <div class="export-icon"><i class="bi bi-file-earmark-spreadsheet-fill"></i></div>
+              <h4>Excel Summary</h4>
+              <p>Multi-sheet analysis report in Excel</p>
+              <button class="btn-export" onclick="downloadFile('excel_summary')">
+                <i class="bi bi-download me-2"></i> Download Report
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="export-card" id="exportPDF">
+              <div class="export-icon"><i class="bi bi-filetype-pdf"></i></div>
+              <h4>PDF Report</h4>
+              <p>Professional styled PDF analysis report</p>
+              <button class="btn-export" onclick="downloadFile('pdf')">
+                <i class="bi bi-download me-2"></i> Download PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-start mt-4">
+          <button class="btn-ghost" id="btnBack3">
+            <i class="bi bi-arrow-left me-1"></i> Back to Results
+          </button>
+        </div>
+      </div>
+
+      <!-- Start over -->
+      <div class="text-center mt-5">
+        <p class="text-muted-custom">Want to clean another file?</p>
+        <button class="btn-ghost" id="btnStartOver">
+          <i class="bi bi-arrow-clockwise me-2"></i> Start Over
+        </button>
+      </div>
+    </section>
+
+  </div><!-- /container -->
+</main>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===================== LOADING OVERLAY ===================== -->
+<div class="loading-overlay d-none" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring ring2"></div>
+    </div>
+    <p class="loading-text" id="loadingText">Processing…</p>
+    <div class="loading-steps" id="loadingSteps"></div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- App JS -->
+<script src="js/upload.js"></script>
+<script src="js/cleaning.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/report.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
